@@ -1,0 +1,263 @@
+/* =========================================================
+   EMOTION GROCERY v1.0 — ASCII 글리치 웹 포스터
+   크림색 종이 + 파란 문자 그림 + 분홍 글자 + 떠다니는 픽셀 조각
+   모바일 퍼스트: 기본 = 폰(세로 포스터) → 600px 이상 태블릿 → 1100px 이상 + 가로 화면이면 데스크탑
+   ========================================================= */
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --paper: #f4f0e4;
+  --blue: #1e5bc6;
+  --pink: #e0235f;
+}
+
+body {
+  word-break: keep-all;
+  height: 100vh;
+  background: var(--paper);
+  color: var(--pink);
+  overflow: hidden;
+}
+
+/* ---------- 포스터 판 ----------
+   화면 모양에 따라 세 가지 판(작은 / 중간 / 큰) 중 하나를 고르고,
+   판 전체를 화면에 맞게 통째로 줄이거나 키움 (script.js가 --W, --H, --k를 정함)
+   → 글자와 그림의 비율이 화면 크기와 상관없이 그대로 유지되고, 위아래가 잘리지 않음 */
+.poster {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--W, 390) * 1px);
+  height: calc(var(--H, 800) * 1px);
+  transform: translate(-50%, -50%) scale(var(--k, 1));
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+    "title ."
+    "date  ."
+    "items .";
+  align-content: start;
+}
+
+/* ---------- 문자 그림 ---------- */
+.ascii {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: grid;
+  place-items: start;
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+  /* 한 칸 크기는 script.js가 그림이 빈자리에 꽉 차도록 계산함 */
+  font-size: calc(var(--fpx, 12) * 1px);
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--blue);
+  white-space: pre;
+  user-select: none;
+}
+
+/* 문자 그림 본체: pre가 grid라서 글자 덩어리를 span 하나로 묶어 한 칸에 넣음 */
+.ascii span {
+  display: block;
+}
+
+/* 마우스 근처에서 반짝이는 글자 (script.js가 <b>로 감쌈) — 굵기를 그대로 둬서 글자 폭이 안 변함 */
+.ascii b {
+  font-weight: inherit;
+  color: var(--pink);
+}
+
+/* ---------- 떠다니는 조각들 ---------- */
+.bits {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.bit {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  height: var(--s);
+  background: var(--c);
+  animation: hop var(--t) steps(6) infinite;
+}
+
+/* 조각 모양 세 가지: 네모 / 십자 / 별 */
+.bit--plus {
+  clip-path: polygon(35% 0, 65% 0, 65% 35%, 100% 35%, 100% 65%, 65% 65%, 65% 100%, 35% 100%, 35% 65%, 0 65%, 0 35%, 35% 35%);
+}
+
+.bit--star {
+  clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+}
+
+/* 점선으로 이어지는 경로 (script.js가 그림) */
+.trail {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: 0;
+  border-top: calc(3px * var(--big, 1)) dotted var(--c);
+  transform-origin: left center;
+  rotate: var(--r);
+  opacity: 0.8;
+}
+
+/* ---------- 분홍 글자 ---------- */
+.title,
+.date,
+.items {
+  position: relative;
+  z-index: 2;
+  font-family: "Archivo Narrow", "Noto Sans KR", sans-serif;
+  font-weight: 400;
+}
+
+.title {
+  grid-area: title;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  /* 처음 나타날 때 글자가 위아래로 흔들리며 맞춰짐 */
+  animation: tune 1.2s steps(8) both;
+}
+
+.date {
+  grid-area: date;
+  line-height: 0.95;
+}
+
+.items {
+  grid-area: items;
+  font-family: "Noto Sans KR", sans-serif;
+  line-height: 1.35;
+}
+
+.items dt {
+  font-family: "Archivo Narrow", sans-serif;
+  font-size: 1.9em;
+  line-height: 1;
+  margin-top: 0.4em;
+}
+
+/* 마우스를 올리면 글자색이 파랑으로 바뀜 */
+.hov {
+  transition: color 0.25s ease;
+}
+
+.hov:hover {
+  color: var(--blue);
+}
+
+/* 오른쪽 아래 작은 출처 표기 */
+.credit {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 2;
+  font-family: "IBM Plex Mono", "Noto Sans KR", monospace;
+  font-weight: 500;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--pink);
+  padding: 2px 5px;
+  background: var(--paper);
+}
+
+/* 글자 뒤에 종이색 테두리를 둘러서, 문자 그림 위에서도 글자 윤곽이 끊기지 않게 함 */
+.title,
+.date,
+.items {
+  text-shadow:
+    0 0 2px var(--paper),
+    0 0 3px var(--paper),
+    0 0 6px var(--paper),
+    0 0 10px var(--paper);
+}
+
+/* =========================================================
+   작은 판 (폰, 390 폭): 글자 위·왼쪽, 그림은 오른쪽 아래
+   ========================================================= */
+.is-s {
+  grid-template-areas:
+    "title title"
+    "date  ."
+    "items items";
+  padding: 22px 18px;
+  row-gap: 18px;
+}
+
+.is-s .title { font-size: 60px; font-weight: 500; }
+.is-s .date { font-size: 34px; font-weight: 500; }
+.is-s .items { font-size: 15px; }
+
+/* 작은 한글 정보는 줄마다 종이색 띠를 깔아서 그림과 완전히 떼어 냄 */
+.is-s .items dd,
+.is-s .items dt {
+  width: fit-content;
+  white-space: nowrap;
+  background: var(--paper);
+}
+
+.is-s .items dd { margin-top: 3px; padding: 1px 5px; margin-left: -5px; }
+.is-s .items dt { padding: 0 5px; margin-left: -5px; }
+.is-s .credit { font-size: 11px; right: 14px; bottom: 12px; }
+
+/* =========================================================
+   중간 판 (태블릿·정사각형 창, 1000 폭): 글자 왼쪽 기둥, 그림 오른쪽 크게
+   ========================================================= */
+.is-m {
+  padding: 44px 44px;
+  row-gap: 30px;
+}
+
+.is-m .title { font-size: 122px; }
+.is-m .date { font-size: 66px; }
+.is-m .items { font-size: 25px; }
+.is-m .credit { font-size: 15px; right: 26px; bottom: 22px; }
+
+/* =========================================================
+   큰 판 (가로 모니터, 1600 폭): 글자 왼쪽 기둥, 그림 + 궤도 + 바코드
+   ========================================================= */
+.is-l {
+  padding: 48px 64px;
+  row-gap: 26px;
+}
+
+.is-l .title { font-size: 132px; }
+.is-l .date { font-size: 72px; }
+.is-l .items { font-size: 27px; }
+.is-l .credit { font-size: 18px; right: 32px; bottom: 26px; }
+
+/* ---------- 움직임 ---------- */
+@keyframes hop {
+  0%, 100% { translate: 0 0; }
+  33% { translate: calc(var(--s) * 1) 0; }
+  66% { translate: calc(var(--s) * 1) calc(var(--s) * -1); }
+}
+
+@keyframes tune {
+  0% { opacity: 0; translate: 0 -12px; }
+  25% { opacity: 1; translate: 0 8px; }
+  50% { translate: 0 -4px; }
+  100% { translate: 0 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
